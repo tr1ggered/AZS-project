@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1100" viewBox="0 0 1920 1100" role="img" aria-labelledby="title description">
+  <title id="title">Галстук-бабочка: риск переполнения резервуара АЗС</title>
+  <desc id="description">Три ветви причин слева сходятся к центральному событию — превышению допустимого уровня заполнения резервуара. Справа три ветви расходятся к возможным последствиям. На ветвях размещены предупреждающие барьеры и меры снижения последствий. Горючее топливо показано как источник опасности над центральным событием. Развитие сценария возможно при отсутствии или несрабатывании соответствующих мер; внешние защиты предложены для анализа и не подтверждены на объекте.</desc>
+  <metadata>{&quot;project&quot;:&quot;AZS-project&quot;,&quot;date&quot;:&quot;2026-11-03&quot;,&quot;status&quot;:&quot;учебный качественный анализ&quot;,&quot;report&quot;:&quot;RISK_ANALYSIS.md&quot;,&quot;sources&quot;:[&quot;https://www.hse.gov.uk/regulating-major-hazards/assets/docs/major-hazards-regulatory-model.pdf&quot;,&quot;https://www.oecd.org/en/publications/risk-based-regulatory-design-for-the-safe-use-of-hydrogen_46d2da5e-en/full-report/component-24.html&quot;]}</metadata>
+  <defs>
+    <marker id="arrow-left" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#547c99"/>
+    </marker>
+    <marker id="arrow-right" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#b17a37"/>
+    </marker>
+    <marker id="arrow-hazard" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#b7473e"/>
+    </marker>
+    <style>
+      text { font-family: "DejaVu Sans", sans-serif; fill: #223b4d; }
+      .heading { font-size: 18px; font-weight: 700; letter-spacing: 0.6px; text-anchor: middle; }
+      .label { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-anchor: middle; }
+      .body { font-size: 19px; text-anchor: middle; }
+      .barrier-body { font-size: 18px; font-weight: 600; text-anchor: middle; }
+      .status { font-size: 13px; text-anchor: middle; fill: #376c53; }
+      .note { font-size: 17px; fill: #526777; }
+      .threat { fill: #edf4f9; stroke: #6689a3; stroke-width: 1.8; }
+      .barrier { fill: #f0f8f3; stroke: #52856b; stroke-width: 1.8; }
+      .consequence { fill: #fff6e9; stroke: #bd8e4c; stroke-width: 1.8; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1100" fill="#ffffff"/>
+  <text x="40" y="52" font-size="32" font-weight="700">«Галстук-бабочка»: риск переполнения резервуара АЗС</text>
+  <text x="40" y="88" font-size="19" fill="#526777">Учебный анализ физических рисков при планировании и исполнении поставок топлива</text>
+
+  <text x="185" y="150" class="heading">ПРИЧИНЫ</text>
+  <text x="585" y="150" class="heading">ПРЕДУПРЕЖДАЮЩИЕ БАРЬЕРЫ</text>
+  <text x="1335" y="150" class="heading">СНИЖЕНИЕ ПОСЛЕДСТВИЙ</text>
+  <text x="1735" y="150" class="heading">ПОСЛЕДСТВИЯ</text>
+
+  <!-- Два крыла сходятся у центрального события, образуя галстук-бабочку. -->
+  <path d="M330,190 L960,555 L330,920 Z" fill="#f2f6fa" stroke="#e3ecf3" stroke-width="1.5"/>
+  <path d="M1590,190 L960,555 L1590,920 Z" fill="#fff8ee" stroke="#f2e7d6" stroke-width="1.5"/>
+
+  <!-- Стрелки идут от причин через барьеры к событию и далее к последствиям. -->
+  <g fill="none" stroke-width="2.5" stroke-linecap="round">
+    <path d="M330,250 L842,490" stroke="#547c99" marker-end="url(#arrow-left)"/>
+    <path d="M330,555 L825,555" stroke="#547c99" marker-end="url(#arrow-left)"/>
+    <path d="M330,860 L842,620" stroke="#547c99" marker-end="url(#arrow-left)"/>
+    <path d="M1078,490 L1590,250" stroke="#b17a37" marker-end="url(#arrow-right)"/>
+    <path d="M1095,555 L1590,555" stroke="#b17a37" marker-end="url(#arrow-right)"/>
+    <path d="M1078,620 L1590,860" stroke="#b17a37" marker-end="url(#arrow-right)"/>
+  </g>
+
+  <!-- Причины. -->
+  <g id="threat-1">
+    <rect x="40" y="190" width="290" height="120" rx="12" class="threat"/>
+    <text x="185" y="219" class="label" style="fill:#4d728d">ПРИЧИНА 1</text>
+    <text x="185" y="252" class="body">Неверный остаток</text>
+    <text x="185" y="280" class="body">или вместимость</text>
+  </g>
+  <g id="threat-2">
+    <rect x="40" y="495" width="290" height="120" rx="12" class="threat"/>
+    <text x="185" y="524" class="label" style="fill:#4d728d">ПРИЧИНА 2</text>
+    <text x="185" y="557" class="body">Повторное исполнение</text>
+    <text x="185" y="585" class="body">задания на поставку</text>
+  </g>
+  <g id="threat-3">
+    <rect x="40" y="800" width="290" height="120" rx="12" class="threat"/>
+    <text x="185" y="829" class="label" style="fill:#4d728d">ПРИЧИНА 3</text>
+    <text x="185" y="862" class="body">Отказ контроля уровня</text>
+    <text x="185" y="890" class="body">или прекращения подачи</text>
+  </g>
+
+  <!-- Предупреждающие барьеры находятся непосредственно на ветвях причин. -->
+  <g id="prevention-1">
+    <rect x="445" y="303" width="280" height="132" rx="10" class="barrier"/>
+    <text x="585" y="333" class="barrier-body">Проверка данных</text>
+    <text x="585" y="360" class="barrier-body">и плана; сверка</text>
+    <text x="585" y="387" class="barrier-body">свободного объёма</text>
+    <text x="585" y="416" class="status">КИС + внешняя процедура</text>
+  </g>
+  <g id="prevention-2">
+    <rect x="445" y="489" width="280" height="132" rx="10" class="barrier"/>
+    <text x="585" y="532" class="barrier-body">Сверка задания</text>
+    <text x="585" y="559" class="barrier-body">перед приёмкой</text>
+    <text x="585" y="602" class="status">Предлагаемая внешняя мера</text>
+  </g>
+  <g id="prevention-3">
+    <rect x="445" y="675" width="280" height="132" rx="10" class="barrier"/>
+    <text x="585" y="705" class="barrier-body">Независимый контроль</text>
+    <text x="585" y="732" class="barrier-body">предельного уровня</text>
+    <text x="585" y="759" class="barrier-body">с прекращением подачи</text>
+    <text x="585" y="788" class="status">Предлагаемая внешняя мера</text>
+  </g>
+
+  <!-- Опасность над узлом; центральное событие является узлом бабочки. -->
+  <g id="hazard">
+    <rect x="785" y="190" width="350" height="112" rx="12" fill="#fff3f0" stroke="#cf9b91" stroke-width="1.6"/>
+    <text x="960" y="219" class="label" style="fill:#a54b41">ИСТОЧНИК ОПАСНОСТИ</text>
+    <text x="960" y="252" class="body">Горючее топливо</text>
+    <text x="960" y="280" class="body">при заполнении резервуара</text>
+    <path d="M960,302 L960,412" fill="none" stroke="#b7473e" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#arrow-hazard)"/>
+  </g>
+  <g id="top-event">
+    <circle cx="960" cy="555" r="135" fill="#fce7e3" stroke="#b7473e" stroke-width="3"/>
+    <text x="960" y="480" class="label" style="fill:#a23f36">ПОТЕРЯ КОНТРОЛЯ</text>
+    <g font-size="22" font-weight="700" text-anchor="middle">
+      <text x="960" y="520">Превышение</text>
+      <text x="960" y="551">допустимого</text>
+      <text x="960" y="582">уровня заполнения</text>
+      <text x="960" y="613">резервуара</text>
+    </g>
+    <text x="960" y="733" class="label" style="fill:#a23f36">ЦЕНТРАЛЬНОЕ СОБЫТИЕ</text>
+  </g>
+
+  <!-- Барьеры снижения последствий на расходящихся ветвях. -->
+  <g id="mitigation-1">
+    <rect x="1195" y="303" width="280" height="132" rx="10" class="barrier"/>
+    <text x="1335" y="346" class="barrier-body">Локализация пролива</text>
+    <text x="1335" y="373" class="barrier-body">и сбор топлива</text>
+    <text x="1335" y="416" class="status">Предлагаемая внешняя мера</text>
+  </g>
+  <g id="mitigation-2">
+    <rect x="1195" y="489" width="280" height="132" rx="10" class="barrier"/>
+    <text x="1335" y="532" class="barrier-body">Предотвращение</text>
+    <text x="1335" y="559" class="barrier-body">воспламенения</text>
+    <text x="1335" y="602" class="status">Предлагаемая внешняя мера</text>
+  </g>
+  <g id="mitigation-3">
+    <rect x="1195" y="675" width="280" height="132" rx="10" class="barrier"/>
+    <text x="1335" y="718" class="barrier-body">Обнаружение пожара</text>
+    <text x="1335" y="745" class="barrier-body">и реагирование</text>
+    <text x="1335" y="788" class="status">Предлагаемая внешняя мера</text>
+  </g>
+
+  <!-- Возможные последствия. -->
+  <g id="consequence-1">
+    <rect x="1590" y="190" width="290" height="120" rx="12" class="consequence"/>
+    <text x="1735" y="219" class="label" style="fill:#996c2e">ПОСЛЕДСТВИЕ 1</text>
+    <text x="1735" y="252" class="body">Пролив и загрязнение</text>
+    <text x="1735" y="280" class="body">территории</text>
+  </g>
+  <g id="consequence-2">
+    <rect x="1590" y="495" width="290" height="120" rx="12" class="consequence"/>
+    <text x="1735" y="524" class="label" style="fill:#996c2e">ПОСЛЕДСТВИЕ 2</text>
+    <text x="1735" y="557" class="body">Пожар при наличии</text>
+    <text x="1735" y="585" class="body">условий воспламенения</text>
+  </g>
+  <g id="consequence-3">
+    <rect x="1590" y="800" width="290" height="120" rx="12" class="consequence"/>
+    <text x="1735" y="829" class="label" style="fill:#996c2e">ПОСЛЕДСТВИЕ 3</text>
+    <text x="1735" y="859" class="body">Травмы, повреждение</text>
+    <text x="1735" y="886" class="body">оборудования при пожаре</text>
+  </g>
+
+  <line x1="40" y1="978" x2="1880" y2="978" stroke="#dce5eb" stroke-width="1.5"/>
+  <text x="40" y="1013" class="note">Стрелки — возможные сценарии при отсутствии или несрабатывании соответствующих барьеров.</text>
+  <text x="40" y="1042" class="note">Внешние меры предложены для анализа; их наличие и работоспособность на объекте не подтверждены.</text>
+  <text x="40" y="1071" class="note">Проверка КИС не подтверждает истинность остатка. Вероятности и величина ущерба не оценивались.</text>
+</svg>
