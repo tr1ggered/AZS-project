@@ -1,8 +1,17 @@
 const controls = document.getElementById("controls");
 const fileInput = document.getElementById("file");
+const fileName = document.getElementById("file-name");
+const start = document.getElementById("start");
+const startUpload = document.getElementById("start-upload");
+const startPaste = document.getElementById("start-paste");
+const startMessage = document.getElementById("start-message");
+const workspace = document.getElementById("workspace");
+const workspaceTitle = document.getElementById("workspace-title");
 const editor = document.getElementById("scenario");
 const method = document.getElementById("method");
 const message = document.getElementById("message");
+const totalCost = document.getElementById("total-cost");
+const costValue = document.getElementById("cost-value");
 const metrics = document.getElementById("metrics");
 const tables = document.getElementById("tables");
 const responseBlock = document.getElementById("response");
@@ -16,26 +25,34 @@ const numbers = new Intl.NumberFormat("ru-RU", {
 
 function resetOutput(text = "") {
   message.textContent = text;
-  message.className = "";
+  message.classList.remove("error");
+  totalCost.hidden = true;
+  costValue.textContent = "";
   metrics.textContent = "";
   tables.replaceChildren();
   jsonOutput.textContent = "";
   responseBlock.hidden = true;
+  responseBlock.open = false;
 }
 
 
 function showError(text) {
   message.textContent = text;
-  message.className = "error";
+  message.classList.add("error");
 }
 
 
 function addTable(title, headers, rows, target = tables) {
+  const panel = document.createElement("section");
+  panel.className = "table-panel";
   const heading = document.createElement("h3");
   heading.textContent = title;
 
   const wrapper = document.createElement("div");
   wrapper.className = "table-wrap";
+  wrapper.tabIndex = 0;
+  wrapper.setAttribute("role", "region");
+  wrapper.setAttribute("aria-label", title);
 
   const table = document.createElement("table");
   const head = table.createTHead().insertRow();
@@ -68,7 +85,9 @@ function addTable(title, headers, rows, target = tables) {
   }
 
   wrapper.append(table);
-  target.append(heading, wrapper);
+  panel.append(heading, wrapper);
+  target.append(panel);
+  return panel;
 }
 
 
@@ -77,7 +96,7 @@ function renderCostMatrix() {
 
   if (!editor.value.trim()) {
     const hint = document.createElement("p");
-    hint.textContent = "Загрузи сценарий, чтобы увидеть матрицу тарифов.";
+    hint.textContent = "Загрузите сценарий, чтобы увидеть матрицу тарифов.";
     costsTable.append(hint);
     return;
   }
@@ -134,20 +153,19 @@ function renderCostMatrix() {
 }
 
 
-function showPlan(data) {
-  message.textContent = data.message
-    + "\nОбщая стоимость: "
-    + numbers.format(data.total_cost)
-    + " руб.";
+function showPlan(data, scenario) {
+  message.textContent = data.message;
+  costValue.textContent = numbers.format(data.total_cost) + " руб.";
+  totalCost.hidden = false;
 
   if (data.metrics) {
     const info = data.metrics;
 
     metrics.textContent = "Режим: " + info.method
-      + "; время решателя: "
+      + " · время решателя: "
       + numbers.format(info.solver_seconds * 1000)
-      + " мс; итерации: " + info.iterations
-      + "; crossover: " + info.crossover_iterations + ".";
+      + " мс · итерации: " + info.iterations
+      + " · crossover: " + info.crossover_iterations;
   }
 
   addTable(
@@ -166,16 +184,36 @@ function showPlan(data) {
     ]),
   );
 
-  addTable(
-    "АЗС, м³",
-    ["АЗС", "Поступило", "После поставки", "После потребления"],
+  const balanceTable = addTable(
+    "Баланс топлива по АЗС за период, м³",
+    [
+      "АЗС",
+      "Начальный остаток",
+      "Потребление",
+      "Поступило",
+      "После поставки",
+      "Остаток после потребления",
+      "Страховой запас",
+      "Вместимость",
+    ],
     data.station_ids.map((id, j) => [
       id,
+      scenario.stations[j].remaining,
+      scenario.stations[j].demand,
       data.summary.station_received[j],
       data.summary.station_after_delivery[j],
       data.summary.station_remaining[j],
+      scenario.stations[j].safety,
+      scenario.stations[j].capacity,
     ]),
   );
+
+  balanceTable.classList.add("table-panel--wide");
+  const balanceNote = document.createElement("p");
+  balanceNote.className = "balance-note";
+  balanceNote.textContent = "После поставки = начальный остаток + поступление. "
+    + "После потребления = после поставки − потребление.";
+  balanceTable.append(balanceNote);
 }
 
 
@@ -185,7 +223,7 @@ async function sendRequest(action) {
 
   try {
     if (!editor.value.trim()) {
-      throw new Error("Сначала загрузи или вставь сценарий JSON.");
+      throw new Error("Загрузите файл сценария или вставьте JSON.");
     }
 
     const scenario = JSON.parse(editor.value);
@@ -225,7 +263,7 @@ async function sendRequest(action) {
         );
       }
     } else if (data.status === "optimal") {
-      showPlan(data);
+      showPlan(data, scenario);
     } else {
       showError("Статус: " + data.status + "\n" + data.message);
     }
@@ -237,40 +275,82 @@ async function sendRequest(action) {
 }
 
 
+function openWorkspace(focusTarget) {
+  start.hidden = true;
+  workspace.hidden = false;
+  focusTarget.focus();
+}
+
+
+async function readScenarioFile(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".json")) {
+    return JSON.parse(await file.text());
+  }
+  if (!name.endsWith(".xlsx")) {
+    throw new Error("Выберите файл .json или .xlsx.");
+  }
+
+  const body = new FormData();
+  body.append("file", file);
+  const response = await fetch("/api/import-xlsx", {method: "POST", body});
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Ошибка HTTP " + response.status);
+  }
+  return data;
+}
+
+
+startUpload.addEventListener("click", () => fileInput.click());
+document.getElementById("choose-file").addEventListener("click", () => fileInput.click());
+startPaste.addEventListener("click", () => openWorkspace(editor));
+
+
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files[0];
 
-  if (!file) {
+  if (!file || controls.disabled) {
     return;
   }
 
-  resetOutput("Загрузка сценария…");
+  const status = workspace.hidden ? startMessage : message;
+  resetOutput();
+  status.textContent = "Загрузка сценария…";
+  status.classList.remove("error");
   controls.disabled = true;
+  startUpload.disabled = true;
+  startPaste.disabled = true;
 
   try {
-    const scenario = JSON.parse(await file.text());
-
+    const scenario = await readScenarioFile(file);
     editor.value = JSON.stringify(scenario, null, 2);
+    fileName.textContent = file.name;
+    fileName.title = file.name;
     message.textContent =
       "Сценарий загружен. Можно проверить данные или рассчитать план.";
+    renderCostMatrix();
+    openWorkspace(workspaceTitle);
   } catch (error) {
-    editor.value = "";
-    showError("Не удалось загрузить JSON: " + error.message);
+    status.textContent = "Не удалось загрузить файл. " + error.message;
+    status.classList.add("error");
   } finally {
     controls.disabled = false;
+    startUpload.disabled = false;
+    startPaste.disabled = false;
     fileInput.value = "";
-    renderCostMatrix();
   }
 });
 
 
 editor.addEventListener("input", () => {
-  resetOutput("Данные изменены. Выполни проверку или расчёт заново.");
+  resetOutput("Данные изменены. Проверьте их или рассчитайте план заново.");
+  renderCostMatrix();
 });
 
 
 method.addEventListener("change", () => {
-  resetOutput("Режим изменён. Выполни расчёт заново.");
+  resetOutput("Режим изменён. Рассчитайте план заново.");
 });
 
 
@@ -282,7 +362,5 @@ document.getElementById("validate").addEventListener("click", () => {
 document.getElementById("optimize").addEventListener("click", () => {
   sendRequest("optimize");
 });
-
-editor.addEventListener("input", renderCostMatrix);
 
 renderCostMatrix();

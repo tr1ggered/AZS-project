@@ -1,9 +1,11 @@
 from dataclasses import asdict
+from pathlib import Path
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
 from constraints import check_feasibility
+from excel_import import load_excel_scenario
 from optimizer import optimize_plan
 from serialization import problem_from_dict, result_to_dict
 
@@ -16,12 +18,18 @@ def index():
     return render_template("index.html")
 
 
+@app.get("/examples/example.xlsx")
+def excel_example():
+    return send_from_directory(Path(app.root_path) / "data", "example.xlsx", as_attachment=True)
+
+
 @app.errorhandler(HTTPException)
 def http_error(error: HTTPException):
     messages = {
         400: "Некорректный JSON или запрос.",
         404: "Адрес API не найден.",
         405: "Метод запроса не поддерживается для этого адреса.",
+        413: "Файл слишком большой. Максимальный размер запроса — 5 МБ.",
         415: "Укажите Content-Type: application/json.",
         500: "Внутренняя ошибка сервера.",
     }
@@ -38,6 +46,19 @@ def http_error(error: HTTPException):
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/api/import-xlsx")
+def import_xlsx():
+    request.max_content_length = 5 * 1024**2
+    file = request.files.get("file")
+    if file is None or not file.filename or not file.filename.lower().endswith(".xlsx"):
+        return {"status": "invalid_data", "message": "Выберите файл Excel формата .xlsx."}, 400
+
+    try:
+        return load_excel_scenario(file.stream)
+    except ValueError as error:
+        return {"status": "invalid_data", "message": str(error)}, 400
 
 
 @app.post("/api/validate")
