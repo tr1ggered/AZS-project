@@ -212,7 +212,7 @@ python -m json.tool data/results/result_api.json
 - [Архитектура](docs/architecture/) содержит структурную схему АСУ ТП в форматах SVG и Draw.io.
 - [Анализ рисков](docs/risks/RISK_ANALYSIS.md) включает пример для АЗС S1 и схемы «галстук-бабочка».
 - [Нормативные документы](docs/standards/) собраны в формате PDF.
-- [Презентации](docs/presentations/) включают [основную работу](docs/presentations/AZS_PRESENTATION.pptx) и [разбор ГОСТ Р 71576-2024 для АЗС](docs/presentations/GOST_R_71576_2024_AZS.pptx).
+- ГОСТ Р 71531-2024 и ГОСТ Р 71576-2024 разобраны в [презентации по нормативной части](docs/presentations/AZS_GOST.pptx).
 
 ## Данные и JSON
 
