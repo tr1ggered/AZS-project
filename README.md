@@ -14,10 +14,10 @@ SciPy/HiGHS и выводит стоимость, остатки и показа
 
 | Часть проекта | Технологии | Назначение |
 |---|---|---|
-| Язык и консольный запуск | Python 3.13.5, `argparse`, `dataclasses` | Модели нефтебаз и АЗС, проверки, запуск расчёта и сравнение методов в `main.py`. |
+| Язык и консольный запуск | Python 3.13.5, `argparse`, `dataclasses` | Модели нефтебаз и АЗС, проверки, запуск расчёта и сравнение методов в `azs/cli.py`. |
 | Численные расчёты | NumPy 2.5.3 | Матрицы тарифов, поставок и ограничений, расчёт стоимости и топливного баланса. |
 | Оптимизация | SciPy 1.18.1, HiGHS | `scipy.optimize.linprog` решает задачу линейного программирования в режимах `highs`, `highs-ds`, `highs-ipm`. |
-| Сервер и API | Flask 3.1.3, Werkzeug, HTTP | `api.py` отдаёт страницу и принимает запросы на проверку данных и расчёт плана. |
+| Сервер и API | Flask 3.1.3, Werkzeug, HTTP | `azs/web/api.py` отдаёт страницу и принимает запросы на проверку данных и расчёт плана. |
 | Интерфейс | HTML, CSS, JavaScript, Jinja2 | Flask отдаёт HTML из шаблона. JavaScript загружает сценарий, обращается к API через Fetch и строит таблицы. |
 | Данные | JSON, модуль `json` | Сценарии и результаты в файлах, обмен с API. |
 | Импорт Excel | openpyxl 3.1.5, defusedxml 0.7.1 | Чтение книг `.xlsx` и преобразование табличных данных в сценарий. |
@@ -44,9 +44,9 @@ python -m pytest -q
 Загрузка сценария и сохранение результата:
 
 ```bash
-python main.py --input data/example.json
-python main.py --input data/example.json --method highs-ds --output data/result.json
-python -m json.tool data/result.json
+python main.py --input data/scenarios/example.json
+python main.py --input data/scenarios/example.json --method highs-ds --output data/results/result.json
+python -m json.tool data/results/result.json
 ```
 
 Выбор режима и сравнение:
@@ -56,12 +56,12 @@ python main.py --method highs
 python main.py --method highs-ds
 python main.py --method highs-ipm
 python main.py --compare
-python main.py --input data/example.json --compare --runs 20
+python main.py --input data/scenarios/example.json --compare --runs 20
 ```
 
 | Параметр | Назначение | По умолчанию |
 |---|---|---|
-| `--input` | JSON-файл с исходными данными | `data/example.json` рядом с `main.py` |
+| `--input` | JSON-файл с исходными данными | `data/scenarios/example.json` |
 | `--output` | JSON-файл результата одиночного расчёта | Сохранение включается при указании пути |
 | `--method` | `highs`, `highs-ds` или `highs-ipm` | `highs` |
 | `--compare` | Сравнить все три режима на одном сценарии | Выключен |
@@ -71,7 +71,7 @@ python main.py --input data/example.json --compare --runs 20
 Параметры `--compare` и `--output` несовместимы; входной и выходной файлы
 должны быть разными. Каталог выходного файла должен существовать.
 Относительные пути из аргументов отсчитываются от текущей рабочей папки;
-входной файл по умолчанию находится относительно расположения `main.py`.
+путь к учебному сценарию по умолчанию определяется автоматически.
 
 ## Веб-интерфейс
 
@@ -110,8 +110,8 @@ python api.py
 ### Сценарий Excel
 
 Нажмите «Скачать пример Excel» на стартовом экране. Книга
-[data/example.xlsx](data/example.xlsx) содержит те же данные, что и
-`data/example.json`. Используйте её как шаблон для своего сценария.
+[data/scenarios/example.xlsx](data/scenarios/example.xlsx) содержит те же данные, что и
+`data/scenarios/example.json`. Используйте её как шаблон для своего сценария.
 
 | Лист | Данные |
 |---|---|
@@ -141,7 +141,7 @@ API доступен после запуска `python api.py` на `127.0.0.1:8
 
 Проверка и оптимизация принимают сценарий с разделами `depots`, `stations`, `costs`
 и заголовком `Content-Type: application/json`. Формат совпадает с
-`data/example.json`. Для расчёта параметр `method` передаётся в адресе запроса:
+`data/scenarios/example.json`. Для расчёта параметр `method` передаётся в адресе запроса:
 `highs`, `highs-ds` или `highs-ipm`; по умолчанию — `highs`.
 
 Ответ `/api/validate` содержит `status` (`feasible` или `infeasible`),
@@ -155,21 +155,21 @@ API доступен после запуска `python api.py` на `127.0.0.1:8
 ```bash
 curl -sS http://127.0.0.1:8000/api/health
 
-curl -sS -F "file=@data/example.xlsx" http://127.0.0.1:8000/api/import-xlsx \
+curl -sS -F "file=@data/scenarios/example.xlsx" http://127.0.0.1:8000/api/import-xlsx \
   | python -m json.tool
 
 curl -sS -X POST http://127.0.0.1:8000/api/validate \
   -H "Content-Type: application/json" \
-  --data-binary @data/example.json \
+  --data-binary @data/scenarios/example.json \
   | python -m json.tool
 
 curl -sS -X POST \
   "http://127.0.0.1:8000/api/optimize?method=highs-ds" \
   -H "Content-Type: application/json" \
-  --data-binary @data/example.json \
-  --output data/result_api.json
+  --data-binary @data/scenarios/example.json \
+  --output data/results/result_api.json
 
-python -m json.tool data/result_api.json
+python -m json.tool data/results/result_api.json
 ```
 
 Параметр `--output` у `curl` сохраняет ответ в файл. Сам API файлы результатов
@@ -192,28 +192,27 @@ python -m json.tool data/result_api.json
 `invalid_data`, ошибки HTTP-запросов — `invalid_request`, внутренние ошибки —
 `error`. Ответы об ошибках передаются в JSON с полем `message`.
 
-## Файлы и функции
+## Структура репозитория
 
-| Файл | Назначение |
+| Каталог | Что в нём находится |
 |---|---|
-| `models.py` | Нефтебазы, АЗС, нарушения, отчёт выполнимости, матрицы, сводка, результат и метрики |
-| `constraints.py` | `check_plan`, `check_feasibility`, `build_constraints` |
-| `optimizer.py` | `validate_costs`, `optimize_plan`: проверка тарифов и поиск оптимального плана |
-| `serialization.py` | `problem_from_dict`, `load_problem`, `result_to_dict`, `save_result`: преобразование и проверка JSON |
-| `excel_import.py` | Импорт трёх листов Excel с сопоставлением тарифов по идентификаторам |
-| `main.py` | Параметры запуска, загрузка сценария, вывод результата, выбор и сравнение режимов |
-| `api.py` | Сервер Flask: главная страница, проверка данных и расчёт через JSON API |
-| `templates/index.html`, `static/app.css` | Стартовый экран и рабочая страница расчёта |
-| `static/app.js` | Загрузка JSON и Excel, запросы к API, обработка ошибок, таблицы и метрики результата |
-| `data/example.json` | Учебный сценарий: 5 нефтебаз, 15 АЗС и матрица тарифов |
-| `data/example.xlsx` | Учебный сценарий в формате Excel для загрузки через веб-интерфейс |
-| `data/result.json` | Сохранённый результат расчёта |
-| `data/result_api.json` | Ответ API, сохранённый через `curl --output` |
-| `requirements.txt` | Версии библиотек проекта |
-| `tests/` | Проверки ограничений, данных, матриц, оптимизации, сводки, метрик, JSON и API |
-| `Fuel_Optimization.pptx` | Постановка задачи |
+| [azs/](azs/) | Расчётное ядро. Модели нефтебаз и АЗС в `models.py`, проверка выполнимости и плана в `constraints.py`, оптимизация в `optimizer.py`. Консольный интерфейс находится в `cli.py`. |
+| [azs/io/](azs/io/) | Загрузка сценариев из JSON и Excel, преобразование результатов расчёта в JSON. |
+| [azs/web/](azs/web/) | Маршруты Flask в `api.py`, HTML в `templates/`, стили, JavaScript и иллюстрация в `static/`. |
+| [data/scenarios/](data/scenarios/) | Шесть входных сценариев. Для каждого есть JSON и одноимённая книга Excel. |
+| [data/results/](data/results/) | Примеры сохранённого результата консольного расчёта и ответа API. |
+| [scripts/](scripts/) | Генератор дополнительных JSON-сценариев. Запуск из корня проекта командой `python -m scripts.generate_examples`. |
+| [tests/](tests/) | Тесты ограничений, матриц, оптимизатора, обмена данными и API. |
 
-Имя модуля — `constraints.py`.
+В корне расположены точки запуска `main.py` и `api.py`, а также список зависимостей `requirements.txt`.
+
+### Материалы проекта
+
+- [Постановка задачи](docs/specification/Fuel_Optimization.pptx) задаёт исходную модель поставок.
+- [Архитектура](docs/architecture/) содержит структурную схему АСУ ТП в форматах SVG и Draw.io.
+- [Анализ рисков](docs/risks/RISK_ANALYSIS.md) включает пример для АЗС S1 и схемы «галстук-бабочка».
+- [Нормативные документы](docs/standards/) собраны в формате PDF.
+- [Презентации](docs/presentations/) включают [основную работу](docs/presentations/AZS_PRESENTATION.pptx) и [разбор ГОСТ Р 71576-2024 для АЗС](docs/presentations/GOST_R_71576_2024_AZS.pptx).
 
 ## Данные и JSON
 
@@ -244,7 +243,7 @@ python -m json.tool data/result_api.json
 конечными и неотрицательными; `true`/`false` не принимаются как числовые
 параметры. Значения `NaN` и `Infinity` отклоняются.
 Некорректные данные вызывают `ValueError`, ошибки доступа к файлу — `OSError`;
-`main.py` выводит сообщения об этих ошибках.
+Консольное приложение выводит сообщения об этих ошибках.
 
 `result_to_dict(result, depots, stations)` подготавливает результат,
 `save_result(path, result, depots, stations)` сохраняет его в UTF-8 JSON.
@@ -339,7 +338,7 @@ x_vector = [x11, ..., x1n, x21, ..., xmn]
 запасы до и после потребления, стоимость поставок по каждому направлению.
 Числа округляются только при выводе.
 
-Текущий `data/example.json` содержит 5 нефтебаз и 15 АЗС. Матрицы тарифов и
+Текущий `data/scenarios/example.json` содержит 5 нефтебаз и 15 АЗС. Матрицы тарифов и
 поставок имеют размер `5 × 15`: 75 переменных. Матрица ограничений —
 `35 × 75`. Общий запас нефтебаз составляет 500 м³, минимальная потребность
 в поставках — 432 м³. Ожидаемый результат:
@@ -396,7 +395,7 @@ x_vector = [x11, ..., x1n, x21, ..., xmn]
 ## Нормативная база
 
 Документы подобраны для проекта планирования поставок в России. По
-[схеме АСУ ТП](docs/ASU_TP_SCHEME.svg) приложение рассчитывает объёмы на уровне
+[схеме АСУ ТП](docs/architecture/ASU_TP_SCHEME.svg) приложение рассчитывает объёмы на уровне
 КИС. Диспетчерский контроль и автоматика приёмки относятся к контуру объекта.
 
 ### Техническое задание и анализ рисков
@@ -404,7 +403,7 @@ x_vector = [x11, ..., x1n, x21, ..., xmn]
 | Документ | Связь с проектом |
 |---|---|
 | [ГОСТ 34.602-2020 «Информационные технологии. Комплекс стандартов на автоматизированные системы. Техническое задание на создание автоматизированной системы»](https://protect.gost.ru/gost/details/5876f733-ee91-431a-8cb6-9e02ea2436ac), п. 4.6.3 | Ориентир для разделов ТЗ. Модель и методы решения относятся к математическому обеспечению, формат JSON и обмен данными к информационному, язык и библиотеки к программному. |
-| [ГОСТ Р 58771-2019 «Менеджмент риска. Технологии оценки риска»](https://protect.gost.ru/gost/details/f35f83b7-a9fd-453b-b1bd-e05035a5009c), п. Б.4.2 | Метод «галстук-бабочка» помогает связать причины переполнения, центральное событие, последствия и меры защиты. Схема и пример S1 приведены в [анализе рисков](docs/RISK_ANALYSIS.md). |
+| [ГОСТ Р 58771-2019 «Менеджмент риска. Технологии оценки риска»](https://protect.gost.ru/gost/details/f35f83b7-a9fd-453b-b1bd-e05035a5009c), п. Б.4.2 | Метод «галстук-бабочка» помогает связать причины переполнения, центральное событие, последствия и меры защиты. Схема и пример S1 приведены в [анализе рисков](docs/risks/RISK_ANALYSIS.md). |
 
 В задании указан ГОСТ Р ИСО/МЭК 31010-2011. В фонде Росстандарта он отмечен
 как заменённый ГОСТ Р 58771-2019. Метод «галстук-бабочка» также приведён в

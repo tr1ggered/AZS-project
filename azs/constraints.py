@@ -4,7 +4,7 @@ from numbers import Real
 import numpy as np
 from numpy.typing import ArrayLike
 
-from models import Depot, FeasibilityReport, LinearConstraints, Station, Violation
+from azs.models import Depot, FeasibilityReport, LinearConstraints, Station, Violation
 
 ATOL = 1e-7
 RTOL = 1e-7

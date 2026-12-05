@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-import api as api_module
-from constraints import check_plan
-from models import OptimizationResult
-from serialization import problem_from_dict
+from azs.web import api as api_module
+from azs.constraints import check_plan
+from azs.models import OptimizationResult
+from azs.io.serialization import problem_from_dict
 
 
 @pytest.fixture

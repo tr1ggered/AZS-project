@@ -4,8 +4,8 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.optimize import linprog
 
-from constraints import build_constraints, check_feasibility, check_plan
-from models import (
+from azs.constraints import build_constraints, check_feasibility, check_plan
+from azs.models import (
     Depot,
     OptimizationResult,
     PlanSummary,

@@ -1,9 +1,9 @@
 import json
 from copy import deepcopy
-from pathlib import Path
 
-from constraints import check_feasibility
-from serialization import problem_from_dict
+from azs.constraints import check_feasibility
+from azs.io.serialization import problem_from_dict
+from azs.paths import SCENARIOS_DIR
 
 
 def build_examples(base: dict) -> dict[str, dict]:
@@ -43,14 +43,13 @@ def build_examples(base: dict) -> dict[str, dict]:
 
 
 def main() -> None:
-    directory = Path(__file__).resolve().parent / "data"
-    base = json.loads((directory / "example.json").read_text(encoding="utf-8"))
+    base = json.loads((SCENARIOS_DIR / "example.json").read_text(encoding="utf-8"))
     problem_from_dict(base)
 
     for name, scenario in build_examples(base).items():
         depots, stations, _ = problem_from_dict(scenario)
         report = check_feasibility(depots, stations)
-        path = directory / name
+        path = SCENARIOS_DIR / name
 
         if path.exists():
             print(f"{name}: уже существует, пропущен.")

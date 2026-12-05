@@ -1,9 +1,9 @@
 import numpy as np
 import pytest
 
-from constraints import check_plan
-from models import Depot, Station
-from optimizer import optimize_plan
+from azs.constraints import check_plan
+from azs.models import Depot, Station
+from azs.optimizer import optimize_plan
 
 
 def test_known_optimum():

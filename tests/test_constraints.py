@@ -1,7 +1,7 @@
 import pytest
 
-from constraints import check_plan
-from models import Depot, Station
+from azs.constraints import check_plan
+from azs.models import Depot, Station
 
 
 @pytest.mark.parametrize(

@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from constraints import build_constraints, check_feasibility, check_plan
-from models import Depot, Station
+from azs.constraints import build_constraints, check_feasibility, check_plan
+from azs.models import Depot, Station
 
 
 @pytest.fixture

@@ -5,9 +5,9 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
-from constraints import validate_data
-from models import Depot, OptimizationResult, Station
-from optimizer import validate_costs
+from azs.constraints import validate_data
+from azs.models import Depot, OptimizationResult, Station
+from azs.optimizer import validate_costs
 
 
 def _object(value: object, fields: tuple[str, ...], label: str) -> dict:

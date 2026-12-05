@@ -8,7 +8,7 @@ from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.workbook import Workbook
 
-from serialization import problem_from_dict
+from azs.io.serialization import problem_from_dict
 
 DEPOT_COLUMNS = {"Нефтебаза": "id", "Запас, м³": "stock"}
 STATION_COLUMNS = {

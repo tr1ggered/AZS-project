@@ -4,8 +4,8 @@ from copy import deepcopy
 import numpy as np
 import pytest
 
-from optimizer import optimize_plan
-from serialization import load_problem, problem_from_dict, result_to_dict, save_result
+from azs.optimizer import optimize_plan
+from azs.io.serialization import load_problem, problem_from_dict, result_to_dict, save_result
 
 
 @pytest.fixture
